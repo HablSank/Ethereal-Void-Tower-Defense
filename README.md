@@ -1,12 +1,9 @@
-```markdown
 # 🌌 ETHEREAL VOID — Tower Defense Game
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Genre-Tower%20Defense-00f2fe?style=for-the-badge" alt="Genre">
-  <img src="https://img.shields.io/badge/Theme-Cyberpunk%20%2F%20Sci--Fi-ff007f?style=for-the-badge" alt="Theme">
-  <img src="https://img.shields.io/badge/Tech-Vanilla%20JS%20%7C%20HTML5%20Canvas-00ff66?style=for-the-badge" alt="Tech">
-  <img src="https://img.shields.io/badge/Build-Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
-</p>
+![Genre](https://img.shields.io/badge/Genre-Tower%20Defense-00f2fe?style=for-the-badge)
+![Theme](https://img.shields.io/badge/Theme-Cyberpunk%20%2F%20Sci--Fi-ff007f?style=for-the-badge)
+![Tech](https://img.shields.io/badge/Tech-Vanilla%20JS%20%7C%20HTML5%20Canvas-00ff66?style=for-the-badge)
+![Build](https://img.shields.io/badge/Build-Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
 > **Ethereal Void** adalah game *Tower Defense 2D* bernuansa *cyberpunk/neon* modern yang dibangun secara *from-scratch* menggunakan Vanilla JavaScript dan HTML5 Canvas. Game ini menghadirkan pengalaman strategi taktis yang presisi, responsif di berbagai ukuran layar (Desktop & Mobile Landscape), serta mendukung penuh dual-bahasa (English & Bahasa Indonesia).
 
@@ -56,7 +53,6 @@ Ingin mencoba atau mengedit kodenya secara lokal di komputermu? Ikuti langkah be
    git clone [https://github.com/username-mu/ethereal-void-td.git](https://github.com/username-mu/ethereal-void-td.git)
    cd ethereal-void-td
 
-```
 
 2. **Install Dependensi:**
 ```bash
