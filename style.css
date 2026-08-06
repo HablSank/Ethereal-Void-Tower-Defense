@@ -1,0 +1,1389 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;600&display=swap');
+
+:root {
+  --bg-color: #05050a;
+  --panel-bg: rgba(12, 12, 24, 0.85);
+  --border-color: rgba(0, 243, 255, 0.2);
+  --border-glow: rgba(0, 243, 255, 0.4);
+  --accent-cyan: #00f3ff;
+  --accent-purple: #b000ff;
+  --accent-pink: #ff007f;
+  --text-main: #e0e6ed;
+  --text-dim: #8892b0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  position: fixed;
+}
+
+body {
+  /* Always perfectly center the game container, at ANY scale factor */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #000;
+  margin: 0;
+  color: var(--text-main);
+  font-family: 'Rajdhani', sans-serif;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 1280px;
+  height: 768px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 0 30px rgba(0, 243, 255, 0.1), inset 0 0 20px rgba(0, 243, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 25px;
+  border-bottom: 1px solid var(--border-color);
+  background: rgba(5, 5, 12, 0.6);
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  letter-spacing: 3px;
+  font-size: 1.3rem;
+  color: var(--accent-cyan);
+  text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+.map-badge {
+  font-size: 0.8rem;
+  color: var(--accent-purple);
+  border: 1px solid var(--accent-purple);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+#hud {
+  display: flex;
+  gap: 25px;
+}
+
+.hud-item {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.hud-item span:first-child {
+  color: var(--text-dim);
+}
+
+.hud-item span:last-child {
+  color: var(--accent-cyan);
+  font-family: 'Orbitron', sans-serif;
+}
+
+.hud-btn {
+  background: rgba(0, 243, 255, 0.1);
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+}
+
+.hud-btn:hover {
+  background: rgba(0, 243, 255, 0.25);
+}
+
+main {
+  display: flex;
+  flex: 1;
+  position: relative;
+  flex-direction: column;
+}
+
+#canvas-container {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #020205;
+}
+
+canvas {
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+  cursor: crosshair;
+}
+
+/* Aim & Confirm placement bar — follows the aimed preview cell, clearly visible */
+.place-confirm-bar {
+  position: absolute;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(8, 18, 20, 0.92);
+  border: 1px solid rgba(0, 255, 136, 0.5);
+  box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+  transform: translate(-50%, 40px);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.place-confirm-bar.hidden {
+  display: none !important;
+}
+
+.place-btn {
+  min-width: 72px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+#place-build-btn {
+  border-color: #00ff88;
+  background: rgba(0, 255, 136, 0.18);
+  color: #00ff88;
+  font-weight: 600;
+}
+
+#place-build-btn:hover {
+  background: rgba(0, 255, 136, 0.35);
+}
+
+#place-cancel-btn {
+  border-color: var(--border-color);
+  background: rgba(255, 60, 60, 0.15);
+  color: var(--text-dim);
+  min-width: 38px;
+  font-size: 0.9rem;
+}
+
+#place-cancel-btn:hover {
+  background: rgba(255, 60, 60, 0.35);
+  color: #fff;
+}
+
+/* Screen Overlays & Modals */
+.screen-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 5, 10, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.screen-overlay.hidden {
+  display: none !important;
+}
+
+/* Compact landscape: tighten overlay padding + vertical gaps so menus fit
+   without requiring scroll on short screens. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen-overlay {
+    padding: 8px;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+
+  .menu-content, .modal-content {
+    padding: 14px;
+    gap: 8px;
+    margin: auto;
+  }
+
+  .menu-content h1 {
+    font-size: 1.4rem;
+    margin-bottom: 0;
+  }
+
+  .menu-content p, .modal-content p {
+    font-size: 0.85rem;
+  }
+
+  .menu-content button, .modal-content button {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  .level-select-grid {
+    gap: 6px;
+  }
+}
+
+.menu-content, .modal-content {
+  background: rgba(15, 15, 30, 0.95);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 0 40px rgba(0, 243, 255, 0.2);
+  max-width: 450px;
+  width: 90%;
+}
+
+.menu-content h1 {
+  font-size: 2.2rem;
+  margin-bottom: 5px;
+}
+
+.menu-content p, .modal-content p {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+}
+
+.setting-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.setting-row label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  color: var(--accent-cyan);
+}
+
+.setting-row input[type="range"] {
+  accent-color: var(--accent-cyan);
+  width: 100%;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 5, 10, 0.85);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  z-index: 100;
+  backdrop-filter: blur(5px);
+}
+
+.overlay.hidden {
+  display: none !important;
+}
+
+.overlay h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5rem;
+  color: var(--accent-pink);
+  text-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+  letter-spacing: 2px;
+}
+
+.overlay p {
+  color: var(--text-dim);
+  font-size: 1.2rem;
+}
+
+/* Floating Tower Modal */
+.tower-modal {
+  position: absolute;
+  background: rgba(10, 10, 22, 0.96);
+  border: 1px solid var(--accent-cyan);
+  border-radius: 8px;
+  padding: 14px;
+  box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+  z-index: 50;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  min-width: 220px;
+  max-width: 560px;
+  backdrop-filter: blur(6px);
+  align-items: flex-start;
+}
+
+.tower-modal.hidden {
+  display: none !important;
+}
+
+/* Main Card: name, level, core stats, upgrade/sell */
+.tower-main-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 190px;
+  flex-shrink: 0;
+}
+
+/* Side Panel: text-heavy passive/buff/next-upgrade details */
+.tower-side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 230px;
+  max-width: 230px;
+  min-width: 0;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-left: 1px solid var(--border-color);
+  border-right: 1px solid transparent;
+  padding-left: 12px;
+  padding-right: 8px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.tower-side-panel p {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 1.35;
+}
+
+.tower-side-panel .tower-modal-passive {
+  box-sizing: border-box;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.tower-side-panel.hidden {
+  display: none !important;
+}
+
+.tower-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 8px;
+}
+
+.tower-modal-header #modal-close-btn {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 1rem;
+  line-height: 1;
+  border-color: var(--border-color);
+  background: rgba(0, 243, 255, 0.05);
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.tower-modal-header #modal-close-btn:hover {
+  background: rgba(255, 0, 127, 0.3);
+  border-color: var(--accent-pink);
+  color: #fff;
+}
+
+.tower-modal-header h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.95rem;
+  color: var(--accent-cyan);
+  text-shadow: 0 0 8px rgba(0, 243, 255, 0.4);
+}
+
+.level-badge {
+  font-size: 0.7rem;
+  font-family: 'Orbitron', sans-serif;
+  padding: 3px 8px;
+  border: 1px solid var(--accent-purple);
+  color: #d1a3ff;
+  border-radius: 4px;
+  background: rgba(176, 0, 255, 0.15);
+}
+
+.tower-modal-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-family: 'Rajdhani', sans-serif;
+  color: var(--text-dim);
+}
+
+.stat-row span:last-child {
+  color: var(--text-main);
+  font-weight: 600;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+}
+
+.tower-modal-passive {
+  background: rgba(176, 0, 255, 0.1);
+  border: 1px solid rgba(176, 0, 255, 0.3);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.tower-modal-passive strong {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  color: #d1a3ff;
+  letter-spacing: 1px;
+}
+
+.tower-modal-passive p {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+.tower-modal-passive .next-passive {
+  color: var(--accent-cyan);
+  font-size: 0.7rem;
+}
+
+.modal-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.modal-btns button {
+  flex: 1;
+  padding: 6px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.upgrade-preview {
+  background: rgba(0, 243, 255, 0.1);
+  border: 1px dashed var(--accent-cyan);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  font-family: 'Orbitron', sans-serif;
+  color: var(--accent-cyan);
+  text-align: center;
+}
+
+.upgrade-preview.hidden {
+  display: none !important;
+}
+
+/* Bottom Center Hotbar Shop */
+#hotbar-shop {
+  height: 85px;
+  background: rgba(8, 8, 18, 0.9);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  padding: 0 20px;
+}
+
+.tower-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(20, 20, 35, 0.6);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tower-card:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.tower-card.selected {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 243, 255, 0.15);
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+}
+
+/* Neon tower icons — vibrant glow + a subtle inner glyph to differentiate.
+   Box-sizing guards so the glyph pseudo-element stays inside the 32px box. */
+.tower-icon {
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  display: inline-block;
+  border-radius: 4px;
+  border: 1px solid;
+  background: rgba(10, 12, 20, 0.9);
+  position: relative;
+}
+
+.tower-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  opacity: 0.9;
+}
+
+/* Emitter — Cyan, concentric rings */
+.emitter-icon {
+  border-color: var(--accent-cyan);
+  background: radial-gradient(circle, var(--accent-cyan) 0%, transparent 70%);
+  box-shadow: 0 0 10px var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+.emitter-icon::after {
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+}
+.emitter-icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+}
+
+/* Suppressor — Purple, pulsing core dot */
+.suppressor-icon {
+  border-color: var(--accent-purple);
+  background: radial-gradient(circle, var(--accent-purple) 0%, transparent 70%);
+  box-shadow: 0 0 10px var(--accent-purple);
+  color: var(--accent-purple);
+}
+.suppressor-icon::after {
+  display: none;
+}
+.suppressor-icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-purple);
+  box-shadow: 0 0 8px var(--accent-purple);
+}
+
+/* Heavy Sniper — Pink, crosshair */
+.sniper-icon {
+  border-color: var(--accent-pink);
+  background: radial-gradient(circle, var(--accent-pink) 0%, transparent 70%);
+  box-shadow: 0 0 10px var(--accent-pink);
+  color: var(--accent-pink);
+}
+.sniper-icon::after {
+  width: 14px;
+  height: 1px;
+  border-radius: 0;
+  transform: translate(-50%, -50%);
+}
+.sniper-icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 1px;
+  height: 14px;
+  background: var(--accent-pink);
+}
+
+/* Flak AA — Orange, diamond target */
+.flak-icon {
+  border-color: #ff9f00;
+  background: radial-gradient(circle, #ff9f00 0%, transparent 70%);
+  box-shadow: 0 0 10px #ff9f00;
+  color: #ff9f00;
+}
+.flak-icon::after {
+  border-radius: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+}
+
+/* Support Node — Green, plus symbol */
+.support-icon {
+  border-color: #00ff88;
+  background: radial-gradient(circle, #00ff88 0%, transparent 70%);
+  box-shadow: 0 0 10px #00ff88;
+  color: #00ff88;
+}
+.support-icon::after {
+  border-radius: 0;
+  width: 14px;
+  height: 3px;
+  background: #00ff88;
+  border: none;
+}
+.support-icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 14px;
+  background: #00ff88;
+}
+
+/* Data Miner — Gold, stacked bars (data) */
+.miner-icon {
+  border-color: #ffaa00;
+  background: radial-gradient(circle, #ffaa00 0%, transparent 70%);
+  box-shadow: 0 0 10px #ffaa00;
+  color: #ffaa00;
+}
+.miner-icon::after {
+  display: none;
+}
+.miner-icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background-image:
+    linear-gradient(#ffaa00 0 0),
+    linear-gradient(#ffaa00 0 0);
+  background-size: 12px 2px, 12px 6px;
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 6px;
+  transform: translate(-50%, -60%);
+}
+
+.tower-info h4 {
+  font-size: 0.85rem;
+  color: var(--text-main);
+  font-family: 'Orbitron', sans-serif;
+}
+
+.tower-info .cost {
+  font-size: 0.75rem;
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.wave-trigger-btn {
+  margin-left: 20px;
+  padding: 12px 25px;
+  font-size: 0.9rem;
+}
+
+button {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  padding: 10px 18px;
+  border: 1px solid var(--accent-cyan);
+  background: rgba(0, 243, 255, 0.1);
+  color: var(--accent-cyan);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 1px;
+}
+
+button:hover {
+  background: rgba(0, 243, 255, 0.25);
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, rgba(0, 243, 255, 0.25), rgba(176, 0, 255, 0.25));
+  border-color: var(--accent-cyan);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.primary-btn:hover {
+  background: linear-gradient(135deg, rgba(0, 243, 255, 0.45), rgba(176, 0, 255, 0.45));
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+}
+
+.secondary-btn {
+  background: rgba(176, 0, 255, 0.15);
+  border-color: var(--accent-purple);
+  color: #d1a3ff;
+}
+
+.secondary-btn:hover {
+  background: rgba(176, 0, 255, 0.3);
+  box-shadow: 0 0 10px rgba(176, 0, 255, 0.4);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Player Spells Bar — pinned bottom-right inside a dedicated HUD panel */
+.spells-bar {
+  position: absolute;
+  right: 14px;
+  bottom: 110px; /* above the bottom hotbar so it never overlaps the wave button */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 40;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(6, 24, 28, 0.6);
+  border: 1px solid rgba(0, 243, 255, 0.25);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+}
+
+.spell-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 10px;
+  border: 1px solid var(--accent-pink);
+  background: rgba(255, 0, 127, 0.12);
+  color: var(--text-main);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.66rem;
+  min-width: 92px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.spell-btn:hover {
+  background: rgba(255, 0, 127, 0.3);
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+}
+
+.spell-btn.on-cooldown {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spell-btn.on-cooldown .spell-cooldown {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--accent-pink);
+}
+
+.spell-btn .spell-cooldown {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+}
+
+.spell-icon {
+  font-size: 1.4rem;
+}
+
+.spell-label {
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+  color: var(--accent-pink);
+}
+
+/* Enemy Index */
+.enemy-index-content {
+  max-width: 520px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.enemy-index-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+  padding: 10px;
+}
+
+.enemy-index-item {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 12px 14px;
+  background: rgba(20, 20, 35, 0.4);
+}
+
+.enemy-index-item h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.9rem;
+  color: var(--accent-cyan);
+  margin-bottom: 4px;
+}
+
+.enemy-index-item p {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+.enemy-index-shape {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: 1px solid;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+/* Level Select Grid */
+.level-select-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.level-btn {
+  padding: 18px;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  width: 100%;
+}
+
+.level-btn.locked {
+  border-color: var(--text-dim);
+  color: var(--text-dim);
+  background: rgba(80, 80, 100, 0.1);
+  cursor: not-allowed;
+}
+
+.level-btn.locked:hover {
+  box-shadow: none;
+  background: rgba(80, 80, 100, 0.1);
+}
+
+/* Buff Indicator */
+.buff-indicator {
+  background: rgba(0, 255, 136, 0.12);
+  border: 1px solid rgba(0, 255, 136, 0.4);
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.buff-indicator.hidden {
+  display: none !important;
+}
+
+.buff-indicator span {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  color: #00ff88;
+  letter-spacing: 0.5px;
+}
+
+/* Auto-Wave Toggle */
+.auto-wave-item {
+  display: flex;
+  align-items: center;
+}
+
+.auto-wave-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  font-family: 'Orbitron', sans-serif;
+}
+
+.auto-wave-label input[type="checkbox"] {
+  accent-color: var(--accent-cyan);
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.auto-wave-label span {
+  color: var(--text-main);
+  font-size: 0.8rem;
+}
+
+/* Mobile landscape: fluid full-viewport layout. The game container fills 100%
+   of the screen (no transform scaling, no tiny box). Header + hotbar sit at the
+   top/bottom and the canvas flex-fills the middle. */
+@media (orientation: landscape) and (max-width: 1280px) {
+  body {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #app.full-width {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: -webkit-fill-available;
+    max-height: 100vh;
+    overflow: hidden;
+    border-radius: 0;
+    border: none;
+  }
+
+  main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #canvas-container {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas {
+    display: block;
+    flex-shrink: 0;
+    /* The element box is ALWAYS exactly the backing store (1024×600) — set by JS.
+       NO max-width/max-height/object-fit: any clamping would stretch the element
+       box while the backing renders letterboxed inside it, breaking the pointer
+       coordinate math. The flex parent centers it and pillarboxes naturally. */
+  }
+
+  .tower-card {
+    padding: 6px 8px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tower-card .tower-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  /* Icon left, Name + Cost stacked vertically on the right — compact but readable */
+  .tower-card .tower-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    line-height: 1.15;
+    min-width: 0;
+  }
+
+  .tower-card .tower-info h4 {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .tower-card .tower-info .cost {
+    font-size: 0.64rem;
+    white-space: nowrap;
+  }
+
+  .tower-modal {
+    max-width: 90vw;
+    min-width: 200px;
+    font-size: 0.9rem;
+    flex-direction: column;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+/* Compact landscape phones / short windows: minimize header + hotbar vertical
+   footprint and maximize the canvas within the remaining viewport. */
+@media (orientation: landscape) and (max-height: 600px) {
+  header {
+    padding: 3px 10px;
+    gap: 4px;
+    min-height: 32px;
+  }
+
+  .header-left, .header-right {
+    gap: 6px;
+  }
+
+  header h1 {
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+  }
+
+  .map-badge {
+    font-size: 0.62rem;
+    padding: 1px 5px;
+  }
+
+  #hud {
+    gap: 5px;
+  }
+
+  .hud-item {
+    font-size: 0.68rem;
+    padding: 1px 5px;
+    margin: 0;
+  }
+
+  .hud-btn {
+    padding: 3px 7px;
+    font-size: 0.68rem;
+  }
+
+  /* Main area uses flex so the canvas is perfectly centered and maximized */
+  main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #canvas-container {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2px;
+  }
+
+  /* Bottom hotbar shrinks proportionally but stays tappable */
+  #hotbar-shop {
+    height: 54px;
+    padding: 0 6px;
+    gap: 6px;
+  }
+
+  .tower-card {
+    padding: 4px 7px;
+    gap: 5px;
+    min-width: 46px;
+  }
+
+  .tower-card .tower-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .tower-card .tower-info h4 {
+    font-size: 0.66rem;
+  }
+
+  .tower-card .tower-info .cost {
+    font-size: 0.6rem;
+  }
+
+  .wave-trigger-btn {
+    padding: 6px 12px;
+    font-size: 0.72rem;
+  }
+
+  button {
+    min-height: 30px;
+    padding: 5px 9px;
+    font-size: 0.72rem;
+  }
+
+  /* Spells bar rides above the compact hotbar */
+  .spells-bar {
+    bottom: 64px;
+    right: 8px;
+  }
+
+  .spell-btn {
+    min-width: 80px;
+    padding: 4px 8px;
+  }
+}
+
+/* Extra squeeze for very short screens: absolute minimum header/hotbar. */
+@media (orientation: landscape) and (max-height: 480px) {
+  header {
+    padding: 2px 8px;
+    min-height: 28px;
+  }
+
+  header h1 {
+    font-size: 0.72rem;
+  }
+
+  .hud-item {
+    font-size: 0.62rem;
+    padding: 0 4px;
+  }
+
+  #hotbar-shop {
+    height: 46px;
+    gap: 4px;
+  }
+
+  .tower-card {
+    padding: 2px 5px;
+    min-width: 44px;
+    gap: 4px;
+  }
+
+  .tower-card .tower-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Keep a compact icon-on-left / stacked-text-on-right layout for readability */
+  .tower-card .tower-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.1;
+    overflow: hidden;
+  }
+
+  .tower-card .tower-info h4 {
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  .tower-card .tower-info .cost {
+    font-size: 0.55rem;
+    white-space: nowrap;
+  }
+
+  button {
+    min-height: 26px;
+    padding: 3px 7px;
+    font-size: 0.68rem;
+  }
+
+  .spells-bar {
+    bottom: 56px;
+  }
+}
+
+/* Short landscape mobile: pin the tower info card into the left pillarbox
+   dead-space so it never blocks the center of the map. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tower-modal {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%) scale(0.85);
+    transform-origin: left center;
+    margin: 0;
+    max-width: 230px;
+    width: 230px;
+    font-size: 0.72rem;
+    padding: 10px;
+    gap: 8px;
+    /* Centered between header and hotbar; content scrolls inside */
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+  }
+
+  .tower-modal .tower-main-card {
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Side panel stacks under the main card inside the narrow left column */
+  .tower-modal .tower-side-panel {
+    width: 100%;
+    max-width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+    padding-left: 0;
+    padding-top: 6px;
+    gap: 4px;
+  }
+
+  .tower-modal .stat-row {
+    font-size: 0.66rem;
+  }
+
+  .tower-modal .modal-btns {
+    flex-direction: column;
+  }
+
+  .tower-modal .modal-btns button {
+    padding: 4px 8px;
+    font-size: 0.64rem;
+  }
+
+  .tower-modal-passive p {
+    font-size: 0.62rem;
+    line-height: 1.2;
+  }
+}
+
+/* Max-level upgrade button */
+button.at-max {
+  border-color: var(--text-dim);
+  color: var(--text-dim);
+  background: rgba(80, 80, 100, 0.15);
+  cursor: not-allowed;
+}
+
+button.at-max:hover {
+  background: rgba(80, 80, 100, 0.15);
+  box-shadow: none;
+}
+
+/* Tower Modal Info tooltip */
+.tower-modal-header .header-spacer {
+  flex: 1;
+}
+
+.tower-modal-header #modal-info-btn {
+  padding: 2px 8px;
+  font-size: 1rem;
+  line-height: 1;
+  border-color: var(--border-color);
+  background: rgba(0, 243, 255, 0.05);
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.tower-modal-header #modal-info-btn:hover {
+  background: rgba(0, 243, 255, 0.25);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.tower-modal-header #modal-close-btn {
+  margin-left: 0;
+  padding: 2px 8px;
+  font-size: 1rem;
+  line-height: 1;
+  border-color: var(--border-color);
+  background: rgba(0, 243, 255, 0.05);
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.tower-modal-header #modal-close-btn:hover {
+  background: rgba(255, 0, 127, 0.3);
+  border-color: var(--accent-pink);
+  color: #fff;
+}
+
+.tower-modal-tooltip {
+  background: rgba(20, 20, 40, 0.98);
+  border: 1px dashed var(--accent-purple);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tower-modal-tooltip strong {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  color: #d1a3ff;
+  letter-spacing: 1px;
+}
+
+.tower-modal-tooltip .tooltip-section {
+  margin-top: 6px;
+  color: var(--accent-cyan);
+}
+
+.tower-modal-tooltip p {
+  margin: 0;
+  line-height: 1.35;
+  color: var(--text-dim);
+}
+
+.tower-modal-tooltip.hidden {
+  display: none !important;
+}
+
+/* Flash red animation for insufficient gold */
+@keyframes flashRed {
+  0% { color: var(--accent-cyan); }
+  30% { color: #ff4444; text-shadow: 0 0 10px #ff4444; }
+  100% { color: var(--accent-cyan); }
+}
+
+.flash-red {
+  animation: flashRed 0.4s ease;
+}
+
+/* Language select */
+.lang-select {
+  background: rgba(20, 20, 35, 0.8);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.9rem;
+  width: 100%;
+}

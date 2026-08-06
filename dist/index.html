@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Ethereal Void - Tower Defense</title>
+    <script type="module" crossorigin src="/assets/index-Bhhr_VU4.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CmFFWX5I.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- Main Menu Screen Overlay -->
+      <div id="main-menu-overlay" class="screen-overlay">
+        <div class="menu-content">
+          <h1 data-i18n="gameTitle">ETHEREAL VOID</h1>
+          <p data-i18n="tagline">Defend the core against multi-dimensional anomalies and aerial drones.</p>
+          <button id="start-game-btn" class="primary-btn" data-i18n="levelSelect">Level Select</button>
+          <button id="enemy-index-btn" class="secondary-btn" data-i18n="enemyIndex">Enemy Index</button>
+          <button id="tower-index-btn" class="secondary-btn" data-i18n="towerIndex">Tower Index</button>
+          <button id="main-settings-btn" class="secondary-btn" data-i18n="settings">Settings</button>
+        </div>
+      </div>
+
+      <!-- Enemy Index Overlay -->
+      <div id="enemy-index-overlay" class="screen-overlay hidden">
+        <div class="menu-content enemy-index-content">
+          <h1 data-i18n="enemyIndexTitle">ENEMY INDEX</h1>
+          <div id="enemy-index-list" class="enemy-index-list">
+            <!-- Populated via JS -->
+          </div>
+          <button id="enemy-index-back-btn" class="secondary-btn" data-i18n="backToMenu">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Tower Index Overlay -->
+      <div id="tower-index-overlay" class="screen-overlay hidden">
+        <div class="menu-content enemy-index-content">
+          <h1 data-i18n="towerIndexTitle">TOWER INDEX</h1>
+          <div id="tower-index-list" class="enemy-index-list">
+            <!-- Populated via JS -->
+          </div>
+          <button id="tower-index-back-btn" class="secondary-btn" data-i18n="backToMenu">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Level Select Screen -->
+      <div id="level-select-overlay" class="screen-overlay hidden">
+        <div class="menu-content">
+          <h1 data-i18n="selectSector">SELECT SECTOR</h1>
+          <div class="level-select-grid" id="level-select-grid">
+            <button class="level-btn" data-stage="1">Stage 1</button>
+            <button class="level-btn locked" data-stage="2">Stage 2</button>
+            <button class="level-btn locked" data-stage="3">Stage 3</button>
+          </div>
+          <button id="level-select-back-btn" class="secondary-btn" data-i18n="backToMenu">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Stage Cleared Overlay -->
+      <div id="stage-cleared-overlay" class="overlay hidden">
+        <h2 data-i18n="stageCleared">STAGE CLEARED!</h2>
+        <p id="stage-cleared-text" data-i18n="sectorSecured">Sector secured.</p>
+        <div class="modal-btns">
+          <button id="next-stage-btn" class="primary-btn" data-i18n="nextStage">Next Stage</button>
+          <button id="stage-cleared-menu-btn" class="secondary-btn" data-i18n="returnToMenu">Return to Menu</button>
+        </div>
+      </div>
+
+      <!-- Settings / Pause Modal -->
+      <div id="settings-modal" class="screen-overlay hidden">
+        <div class="modal-content">
+          <h2 data-i18n="systemSettings">SYSTEM SETTINGS</h2>
+          <div class="setting-row">
+            <label data-i18n="masterVolume">Master Volume</label>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.5" />
+          </div>
+          <div class="setting-row">
+            <label id="language-label" data-i18n="language">Language / Bahasa</label>
+            <select id="language-select" class="lang-select">
+              <option value="en">English</option>
+              <option value="id">Bahasa Indonesia</option>
+            </select>
+          </div>
+          <div class="modal-btns">
+            <button id="close-settings-btn" class="primary-btn" data-i18n="resume">Resume</button>
+            <button id="back-to-menu-btn" class="secondary-btn" data-i18n="backToMenu">Back to Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div id="game-over-overlay" class="overlay hidden">
+        <h2 data-i18n="voidConsumed">VOID CONSUMED</h2>
+        <p data-i18n="defensesFallen">Your defenses have fallen.</p>
+        <div class="modal-btns">
+          <button id="restart-btn" class="primary-btn" data-i18n="reEngage">Re-engage Void</button>
+          <button id="game-over-back-btn" class="secondary-btn" data-i18n="backToMenu">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Wave Complete Modal -->
+      <div id="wave-complete-overlay" class="overlay hidden">
+        <h2 data-i18n="sectorSecuredTitle">SECTOR SECURED</h2>
+        <p data-i18n="prepareNext">Prepare for the next influx.</p>
+        <div class="modal-btns">
+          <button id="next-wave-btn" class="primary-btn" data-i18n="nextWave">Next Wave</button>
+          <button id="wave-complete-back-btn" class="secondary-btn" data-i18n="backToMenu">Back to Menu</button>
+        </div>
+      </div>
+
+      <header>
+        <div class="header-left">
+          <h1>ETHEREAL VOID</h1>
+          <span id="map-indicator" class="map-badge">Map 1: Sector Alpha</span>
+        </div>
+        <div id="hud">
+          <div class="hud-item"><span>Lives:</span> <span id="lives-val">20</span></div>
+          <div class="hud-item"><span>Gold:</span> <span id="gold-val">350</span></div>
+          <div class="hud-item"><span>Wave:</span> <span id="wave-val">1</span></div>
+          <div class="hud-item"><span>Score:</span> <span id="score-val">0</span></div>
+          <div class="hud-item auto-wave-item">
+            <label class="auto-wave-label">
+              <input type="checkbox" id="auto-wave-toggle" />
+              <span>Auto</span>
+            </label>
+          </div>
+        </div>
+        <div class="header-right">
+          <button id="ff-btn" class="hud-btn" title="Fast Forward">⚡ x1</button>
+          <button id="pause-btn" class="hud-btn" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <main>
+        <div id="canvas-container">
+          <canvas id="gameCanvas" width="1024" height="600"></canvas>
+
+          <!-- Aim & Confirm placement controls (shown while aiming a tower) -->
+          <div id="place-confirm-bar" class="place-confirm-bar hidden">
+            <button id="place-cancel-btn" class="secondary-btn place-btn" data-i18n="cancel">✕</button>
+            <button id="place-build-btn" class="primary-btn place-btn" data-i18n="build">PASANG</button>
+          </div>
+
+          <!-- Detailed Tower Card: Main Card + Side Panel -->
+          <div id="tower-modal" class="tower-modal hidden">
+            <!-- MAIN CARD: name, level, core stats, upgrade/sell -->
+            <div class="tower-main-card">
+              <div class="tower-modal-header">
+                <h4 id="modal-title">Rapid Emitter</h4>
+                <span id="modal-level-badge" class="level-badge">Lvl 1</span>
+                <span class="header-spacer"></span>
+                <button id="modal-info-btn" class="secondary-btn" title="Info / Passive">ⓘ</button>
+                <button id="modal-close-btn" class="secondary-btn" title="Close">×</button>
+              </div>
+              <div class="tower-modal-stats">
+                <div class="stat-row"><span data-i18n="dmg">DMG:</span> <span id="modal-stat-dmg">15</span></div>
+                <div class="stat-row"><span data-i18n="atkSpd">ATK SPD:</span> <span id="modal-stat-spd">2.5/s</span></div>
+                <div class="stat-row"><span data-i18n="rng">RNG:</span> <span id="modal-stat-rng">150</span></div>
+                <div class="stat-row"><span data-i18n="kills">Kills:</span> <span id="modal-stat-kills">0</span></div>
+              </div>
+              <div class="modal-btns">
+                <button id="modal-upgrade-btn" class="primary-btn">Upgrade (<span id="modal-upgrade-cost">100</span>G)</button>
+                <button id="modal-sell-btn" class="secondary-btn">Sell (<span id="modal-sell-val">50</span>G)</button>
+              </div>
+              <div id="upgrade-preview" class="upgrade-preview hidden">
+                <span id="upgrade-preview-text">DMG: 10 → 15</span>
+              </div>
+            </div>
+            <!-- SIDE PANEL: passive, next upgrade, current buffs -->
+            <div class="tower-side-panel hidden" id="tower-side-panel">
+              <div class="tower-modal-passive">
+                <strong data-i18n="passive">Passive</strong>
+                <p id="modal-passive-desc">Lane AOE laser piercing all enemies.</p>
+                <p id="modal-next-passive" class="next-passive">Lvl 2: +25% DMG</p>
+              </div>
+              <div id="buff-indicator" class="buff-indicator hidden">
+                <span id="buff-indicator-text">Active Buff: +20% ATK SPD</span>
+              </div>
+              <div id="modal-miner-yield" class="stat-row hidden"><span data-i18n="yield">Yield:</span> <span id="modal-miner-yield-val">Generates: 12 Gold / 3s</span></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Center Hotbar Shop -->
+      <footer id="hotbar-shop">
+        <div class="tower-card" data-type="emitter">
+          <div class="tower-icon emitter-icon"></div>
+          <div class="tower-info">
+            <h4>Emitter</h4>
+            <span class="cost">100G</span>
+          </div>
+        </div>
+        <div class="tower-card" data-type="suppressor">
+          <div class="tower-icon suppressor-icon"></div>
+          <div class="tower-info">
+            <h4>Suppressor</h4>
+            <span class="cost">175G</span>
+          </div>
+        </div>
+        <div class="tower-card" data-type="sniper">
+          <div class="tower-icon sniper-icon"></div>
+          <div class="tower-info">
+            <h4>Sniper</h4>
+            <span class="cost">250G</span>
+          </div>
+        </div>
+        <div class="tower-card" data-type="flak">
+          <div class="tower-icon flak-icon"></div>
+          <div class="tower-info">
+            <h4>Flak AA</h4>
+            <span class="cost">200G</span>
+          </div>
+        </div>
+        <div class="tower-card" data-type="support">
+          <div class="tower-icon support-icon"></div>
+          <div class="tower-info">
+            <h4>Support</h4>
+            <span class="cost">150G</span>
+          </div>
+        </div>
+        <div class="tower-card" data-type="miner">
+          <div class="tower-icon miner-icon"></div>
+          <div class="tower-info">
+            <h4>Miner</h4>
+            <span class="cost">125G</span>
+          </div>
+        </div>
+        <button id="start-wave-btn" class="primary-btn wave-trigger-btn" data-i18n="startWave">Start Wave</button>
+      </footer>
+
+      <!-- Player Spells Bar -->
+      <div id="spells-bar" class="spells-bar">
+        <button id="orbital-strike-btn" class="spell-btn" title="Orbital Strike: massive AoE damage at a target location">
+          <span class="spell-icon">💥</span>
+          <span class="spell-label">Orbital Strike</span>
+          <span id="orbital-cooldown" class="spell-cooldown"></span>
+        </button>
+        <button id="emp-btn" class="spell-btn" title="EMP: stun all enemies for 3 seconds">
+          <span class="spell-icon">⚡</span>
+          <span class="spell-label">EMP</span>
+          <span id="emp-cooldown" class="spell-cooldown"></span>
+        </button>
+      </div>
+    </div>
+  </body>
+</html>
