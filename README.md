@@ -12,7 +12,7 @@
 ## 🎮 Live Demo
 
 Mulai pertempuran langsung tanpa perlu instalasi di browser-mu:
-👉 **[Play Ethereal Void Live](https://nama-web-mu.netlify.app)** *(Ganti dengan URL Netlify kamu)*
+👉 **[Play Ethereal Void Live](https://ethereal-void.netlify.app)**
 
 ---
 
@@ -50,8 +50,8 @@ Ingin mencoba atau mengedit kodenya secara lokal di komputermu? Ikuti langkah be
 
 1. **Clone Repository ini:**
    ```bash
-   git clone [https://github.com/username-mu/ethereal-void-td.git](https://github.com/username-mu/ethereal-void-td.git)
-   cd ethereal-void-td
+   git clone https://github.com/HablSank/Ethereal-Void-Tower-Defense.git
+   cd Ethereal-Void-Tower-Defense
 
 
 2. **Install Dependensi:**
